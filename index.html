@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aviator Demo — Pro UI</title>
+<style>
+:root{
+  --bg:#0b0f16; --panel:#141a26; --panel2:#101522;
+  --accent:#ff3b3b; --green:#00e676; --cyan:#00e5ff;
+  --text:#e8ecf1; --muted:#9aa4b2;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:Inter,Arial,sans-serif; background:linear-gradient(180deg,#0a0e15,#070a10);
+  color:var(--text);
+}
+.topbar{
+  height:54px; background:#0f1420; display:flex; align-items:center; justify-content:center;
+  letter-spacing:.4px; font-weight:700;
+}
+.app{display:grid; grid-template-columns: 1fr 320px; gap:14px; padding:14px;}
+.stage{
+  background:radial-gradient(120% 100% at 50% 0%,#0e1526,#090d16);
+  border-radius:14px; padding:16px; position:relative; overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.hud{display:flex; justify-content:space-between; align-items:center}
+.mult{
+  font-size:44px; font-weight:800; color:var(--cyan); text-shadow:0 0 18px rgba(0,229,255,.35);
+}
+.crashed{color:var(--accent)}
+.sky{
+  height:300px; border-radius:12px; margin-top:10px; position:relative;
+  background:linear-gradient(180deg,#0b1220,#070a12);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.plane{
+  position:absolute; left:40px; bottom:40px; font-size:44px;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.6));
+}
+.path{
+  position:absolute; inset:0; background:
+    radial-gradient(60% 40% at 30% 60%, rgba(255,255,255,.06), transparent 60%);
+}
+.controls{
+  display:flex; gap:10px; margin-top:12px; align-items:center;
+}
+.btn{
+  flex:1; height:46px; border-radius:10px; border:0; cursor:pointer; font-size:15px; font-weight:700;
+}
+.start{background:linear-gradient(180deg,#12d67b,#00b36b)}
+.cash{background:linear-gradient(180deg,#ff6b6b,#ff3b3b)}
+.signal{
+  margin-top:10px; background:var(--panel2); border-radius:10px; padding:10px;
+  border:1px solid rgba(255,255,255,.06);
+}
+.signal b{color:#fff}
+.sidebar{
+  background:var(--panel); border-radius:14px; padding:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.card{background:var(--panel2); border-radius:12px; padding:12px; border:1px solid rgba(255,255,255,.06)}
+.his{display:flex; flex-wrap:wrap; gap:6px}
+.pill{
+  padding:6px 10px; border-radius:999px; background:#1b2336; font-weight:700; font-size:13px;
+}
+.admin input{
+  width:100%; height:40px; border-radius:10px; background:#0b1020; color:#fff; border:1px solid rgba(255,255,255,.1);
+  padding:0 10px; margin-top:8px;
+}
+.footerNote{margin-top:8px; color:var(--muted); font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="topbar">AVIATOR — DEMO (UI Preview)</div>
+
+<div class="app">
+  <div class="stage">
+    <div class="hud">
+      <div class="mult" id="mult">1.00x</div>
+      <div class="footerNote">Simulation</div>
+    </div>
+
+    <div class="sky">
+      <div class="path"></div>
+      <div class="plane" id="plane">✈️</div>
+    </div>
+
+    <div class="controls">
+      <button class="btn start" onclick="startGame()">BET</button>
+      <button class="btn cash" onclick="cashOut()">CASH OUT</button>
+    </div>
+
+    <div class="signal">
+      <b>Signal:</b> <span id="signal">Waiting…</span>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="card">
+      <b>Last Rounds</b>
+      <div class="his" id="his"></div>
+    </div>
+
+    <div class="card admin" style="margin-top:12px">
+      <b>Admin (Demo)</b>
+      <input type="number" step="0.1" id="admin" placeholder="Crash point (auto if empty)">
+      <div class="footerNote">UI preview only</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let run=false, v=1.00, t, crash=0;
+
+function startGame(){
+  if(run) return;
+  run=true; v=1.00;
+  const a=document.getElementById('admin').value;
+  crash = a ? parseFloat(a) : +(Math.random()*6+1).toFixed(2);
+  document.getElementById('signal').innerText = 'Bet till '+crash+'x (demo)';
+  document.getElementById('mult').classList.remove('crashed');
+
+  t=setInterval(()=>{
+    v+=0.04;
+    document.getElementById('mult').innerText = v.toFixed(2)+'x';
+    if(v>=crash){ end('CRASH'); }
+  },70);
+}
+function cashOut(){
+  if(!run) return;
+  add(v.toFixed(2)+'x'); end('CASHED');
+}
+function end(txt){
+  clearInterval(t); run=false;
+  const m=document.getElementById('mult');
+  m.innerText=txt; m.classList.add('crashed');
+}
+function add(x){
+  const p=document.createElement('span');
+  p.className='pill'; p.innerText=x;
+  document.getElementById('his').prepend(p);
+}
+</script>
+</body>
+</html>
